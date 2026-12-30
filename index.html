@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kirsty &amp; David — Wedding Play Hub</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Script/Serif & Clean Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- QR Code Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #aac8c6;
+      --primary-dark: #7ba3a0;
+      --accent: #c9a962;
+      --bg: #f7f6f2;
+      --surface: #ffffff;
+      --text: #2c3333;
+      --muted: #647070;
+      --border: #e5e2d9;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Custom Toggle Switch */
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: var(--primary-dark);
+    }
+    .toggle-checkbox:checked + .toggle-label .toggle-dot {
+      transform: translateX(1.25rem);
+    }
+
+    /* Smooth animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    /* Print styling for QR Sign */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-qr-card, #printable-qr-card * {
+        visibility: visible;
+      }
+      #printable-qr-card {
+        position: fixed;
+        inset: 0;
+        margin: auto;
+        width: 100%;
+        max-width: 480px;
+        height: fit-content;
+        box-shadow: none !important;
+        border: 2px solid var(--accent) !important;
+      }
+    }
+
+    /* Subtle scrollbar hiding for horizontal mobile tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Mode Switcher Bar -->
+  <header class="sticky top-0 z-40 border-b backdrop-blur-md" style="background-color: color-mix(in srgb, var(--surface) 90%, transparent); border-color: var(--border);">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-white font-serif-display font-bold text-sm shadow-sm" style="background-color: var(--primary-dark);">
+          K&amp;D
+        </div>
+        <div class="leading-tight">
+          <div class="text-sm font-semibold tracking-wide" style="color: var(--text);">Wedding Play Hub</div>
+          <div class="text-[11px]" style="color: var(--muted);">17 April 2027 • Audries Park</div>
+        </div>
+      </div>
+
+      <!-- View Switcher -->
+      <div class="flex items-center p-1 rounded-full border text-xs font-medium" style="background-color: var(--bg); border-color: var(--border);">
+        <button id="btn-mode-host" onclick="setMode('host')" class="px-3.5 py-1.5 rounded-full transition-all duration-200">
+          Host Setup
+        </button>
+        <button id="btn-mode-guest" onclick="setMode('guest')" class="px-3.5 py-1.5 rounded-full transition-all duration-200">
+          Guest Experience
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== HOST SETUP VIEW ==================== -->
+    <section id="view-host" class="space-y-6 animate-fade">
+      <!-- Host Header Card -->
+      <div class="rounded-2xl border p-6 sm:p-8 text-center shadow-sm relative overflow-hidden" style="background-color: var(--surface); border-color: var(--border);">
+        <div class="absolute top-0 left-0 right-0 h-1.5" style="background: linear-gradient(90deg, var(--primary), var(--accent), var(--primary));"></div>
+        <p class="text-[11px] uppercase tracking-[0.22em] font-semibold mb-1" style="color: var(--accent);">Host Dashboard</p>
+        <h1 class="font-script text-5xl sm:text-6xl mb-1" style="color: var(--text);">Kirsty &amp; David</h1>
+        <p class="font-serif-display text-lg sm:text-xl mb-5" style="color: var(--muted);">
+          17 April 2027 &nbsp;•&nbsp; Audries Park, Somerset
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="setMode('guest')" class="px-5 py-2.5 rounded-full text-sm font-semibold text-white shadow-sm hover:opacity-90 transition cursor-pointer" style="background-color: var(--primary-dark);">
+            Preview as Guest →
+          </button>
+          <button onclick="window.print()" class="px-5 py-2.5 rounded-full text-sm font-semibold border transition hover:opacity-80 cursor-pointer" style="border-color: var(--accent); color: var(--text); background-color: var(--surface);">
+            Print QR Sign
+          </button>
+        </div>
+      </div>
+
+      <!-- Two Column Grid: Activities + QR Sign -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Activity Toggles & Palette -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Activity Toggles Card -->
+          <div class="rounded-2xl border p-6 shadow-sm" style="background-color: var(--surface); border-color: var(--border);">
+            <h2 class="font-serif-display text-2xl font-semibold mb-1">Your Guest Experience</h2>
+            <p class="text-xs mb-5" style="color: var(--muted);">Toggle which activities appear for your guests on the day.</p>
+
+            <div class="divide-y" style="border-color: var(--border);">
+              <!-- Album Toggle -->
+              <div class="py-3.5 flex items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-semibold text-sm">Wedding Photo Album</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full" style="background-color: color-mix(in srgb, var(--primary) 30%, transparent); color: var(--text);">Google Drive Ready</span>
+                  </div>
+                  <p class="text-xs mt-0.5" style="color: var(--muted);">Collect candid guest photos in one private gallery.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input type="checkbox" id="toggle-album" class="sr-only toggle-checkbox" checked onchange="updateActivityConfig()" />
+                  <div class="toggle-label w-11 h-6 bg-gray-300 rounded-full transition-colors duration-200 flex items-center px-0.5">
+                    <div class="toggle-dot w-5 h-5 bg-white rounded-full shadow transition-transform duration-200"></div>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Bingo Toggle -->
+              <div class="py-3.5 flex items-center justify-between gap-4">
+                <div>
+                  <div class="font-semibold text-sm">Wedding Photo Bingo</div>
+                  <p class="text-xs mt-0.5" style="color: var(--muted);">3×3 photo challenge grid (+10 pts/square, +30 line bonus).</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input type="checkbox" id="toggle-bingo" class="sr-only toggle-checkbox" checked onchange="updateActivityConfig()" />
+                  <div class="toggle-label w-11 h-6 bg-gray-300 rounded-full transition-colors duration-200 flex items-center px-0.5">
+                    <div class="toggle-dot w-5 h-5 bg-white rounded-full shadow transition-transform duration-200"></div>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Quiz Toggle -->
+              <div class="py-3.5 flex items-center justify-between gap-4">
+                <div>
+                  <div class="font-semibold text-sm">Couple Quiz</div>
+                  <p class="text-xs mt-0.5" style="color: var(--muted);">5 fun multiple-choice questions about Kirsty &amp; David.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input type="checkbox" id="toggle-quiz" class="sr-only toggle-checkbox" checked onchange="updateActivityConfig()" />
+                  <div class="toggle-label w-11 h-6 bg-gray-300 rounded-full transition-colors duration-200 flex items-center px-0.5">
+                    <div class="toggle-dot w-5 h-5 bg-white rounded-full shadow transition-transform duration-200"></div>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Leaderboard Toggle -->
+              <div class="py-3.5 flex items-center justify-between gap-4">
+                <div>
+                  <div class="font-semibold text-sm">Live Leaderboard</div>
+                  <p class="text-xs mt-0.5" style="color: var(--muted);">Shared ranking combining Photo Bingo and Couple Quiz points.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input type="checkbox" id="toggle-leaderboard" class="sr-only toggle-checkbox" checked onchange="updateActivityConfig()" />
+                  <div class="toggle-label w-11 h-6 bg-gray-300 rounded-full transition-colors duration-200 flex items-center px-0.5">
+                    <div class="toggle-dot w-5 h-5 bg-white rounded-full shadow transition-transform duration-200"></div>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Palette Selector Card -->
+          <div class="rounded-2xl border p-6 shadow-sm" style="background-color: var(--surface); border-color: var(--border);">
+            <h2 class="font-serif-display text-2xl font-semibold mb-1">Guest Look &amp; Palette</h2>
+            <p class="text-xs mb-4" style="color: var(--muted);">Pick a theme preset for your guest pages and QR sign.</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="palette-grid">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Printable QR Sign Generator -->
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl border p-6 shadow-sm sticky top-20" style="background-color: var(--surface); border-color: var(--border);">
+            <h2 class="font-serif-display text-2xl font-semibold mb-1">Printable QR Sign</h2>
+            <p class="text-xs mb-4" style="color: var(--muted);">Edit the URL below once you publish your site (e.g. GitHub Pages).</p>
+
+            <label class="block text-xs font-medium mb-1" style="color: var(--muted);">Wedding Hub URL</label>
+            <input type="url" id="qr-url-input" value="https://thelevickwedding.co.uk/play" oninput="generateQR()" class="w-full px-3 py-2 text-xs rounded-lg border mb-5 focus:outline-none focus:ring-2" style="border-color: var(--border); background-color: var(--bg); color: var(--text);" />
+
+            <!-- Printable Sign Card -->
+            <div id="printable-qr-card" class="rounded-2xl border-2 p-6 text-center mx-auto max-w-xs shadow-sm" style="border-color: var(--accent); background-color: var(--surface);">
+              <p class="text-[10px] uppercase tracking-[0.25em] font-semibold mb-1" style="color: var(--accent);">Scan to Join the Fun</p>
+              <div class="font-script text-4xl leading-none my-1" style="color: var(--text);">Kirsty &amp; David</div>
+              <p class="font-serif-display text-sm mb-4" style="color: var(--muted);">17 April 2027 • Audries Park</p>
+
+              <div class="inline-block p-3 rounded-xl border bg-white shadow-inner mb-3" style="border-color: var(--border);">
+                <div id="qrcode" class="flex items-center justify-center"></div>
+              </div>
+
+              <p class="text-[11px] font-medium mb-1" style="color: var(--text);">Photo Album • Bingo • Couple Quiz</p>
+              <p class="text-[10px] break-all" style="color: var(--muted);" id="qr-url-caption">https://thelevickwedding.co.uk/play</p>
+            </div>
+
+            <div class="mt-5 flex gap-2">
+              <button onclick="downloadQR()" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold text-white transition hover:opacity-90 cursor-pointer" style="background-color: var(--primary-dark);">
+                Download QR PNG
+              </button>
+              <button onclick="window.print()" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold border transition hover:opacity-80 cursor-pointer" style="border-color: var(--border); background-color: var(--bg); color: var(--text);">
+                Print Card
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GUEST EXPERIENCE VIEW ==================== -->
+    <section id="view-guest" class="hidden animate-fade">
+      <!-- Guest Join Screen (shown if not logged in) -->
+      <div id="guest-join-screen" class="max-w-md mx-auto my-8 sm:my-14 rounded-3xl border p-8 text-center shadow-sm relative overflow-hidden" style="background-color: var(--surface); border-color: var(--border);">
+        <div class="absolute top-0 left-0 right-0 h-1.5" style="background: linear-gradient(90deg, var(--primary), var(--accent), var(--primary));"></div>
+        <p class="text-[11px] uppercase tracking-[0.25em] font-semibold mb-2" style="color: var(--accent);">Welcome to our wedding</p>
+        <h1 class="font-script text-5xl sm:text-6xl mb-1" style="color: var(--text);">Kirsty &amp; David</h1>
+        <p class="font-serif-display text-lg mb-6" style="color: var(--muted);">17 April 2027 • Audries Park, Somerset</p>
+
+        <form onsubmit="handleGuestJoin(event)" class="space-y-4">
+          <div class="text-left">
+            <label for="guest-name-input" class="block text-xs font-semibold mb-1.5" style="color: var(--muted);">Enter your name or group name</label>
+            <input type="text" id="guest-name-input" required placeholder="e.g. Sarah &amp; Tom" class="w-full px-4 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2" style="border-color: var(--border); background-color: var(--bg); color: var(--text);" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl text-sm font-semibold text-white shadow-sm hover:opacity-90 transition cursor-pointer" style="background-color: var(--primary-dark);">
+            Join the Celebration →
+          </button>
+        </form>
+        <p class="text-[11px] mt-5" style="color: var(--muted);">No app download or password needed. Your progress stays saved on this device.</p>
+      </div>
+
+      <!-- Guest Hub (shown once joined) -->
+      <div id="guest-hub" class="hidden space-y-6">
+        <!-- Guest Welcome Strip -->
+        <div class="rounded-2xl border p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-sm" style="background-color: var(--surface); border-color: var(--border);">
+          <div>
+            <p class="text-[11px] uppercase tracking-widest font-semibold" style="color: var(--accent);">Audries Park • 17 April 2027</p>
+            <h2 class="font-serif-display text-2xl sm:text-3xl font-semibold">
+              Hello, <span id="display-guest-name" class="font-script text-3xl sm:text-4xl font-normal">Guest</span>
+            </h2>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider font-semibold" style="color: var(--muted);">Your Score</div>
+              <div class="text-xl font-bold" style="color: var(--primary-dark);"><span id="guest-total-points">0</span> pts</div>
+            </div>
+            <button onclick="switchGuest()" class="text-xs underline font-medium cursor-pointer" style="color: var(--muted);">
+              Switch Guest
+            </button>
+          </div>
+        </div>
+
+        <!-- Activity Tabs -->
+        <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-1" id="guest-tabs-nav">
+          <!-- Populated by JS based on Host Toggles -->
+        </nav>
+
+        <!-- TAB 1: Photo Album -->
+        <div id="tab-album" class="space-y-5 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-serif-display text-2xl font-semibold">Wedding Photo Album</h3>
+              <p class="text-xs" style="color: var(--muted);">Share your favourite candid moments from the day.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openUploadModal('album')" class="px-4 py-2 rounded-full text-xs font-semibold text-white shadow-sm hover:opacity-90 transition cursor-pointer" style="background-color: var(--primary-dark);">
+                + Upload Photo
+              </button>
+              <button onclick="toggleDriveModal(true)" class="px-4 py-2 rounded-full text-xs font-semibold border transition hover:opacity-80 cursor-pointer" style="border-color: var(--accent); color: var(--text); background-color: var(--surface);">
+                Google Drive Sync
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="album-gallery">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- TAB 2: Photo Bingo -->
+        <div id="tab-bingo" class="space-y-5 hidden">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-serif-display text-2xl font-semibold">Wedding Photo Bingo</h3>
+              <p class="text-xs" style="color: var(--muted);">Tap any square to upload a photo &amp; claim it. <strong>+10 pts</strong> per square, <strong>+30 pts</strong> bonus for any line!</p>
+            </div>
+            <div class="text-xs font-semibold px-3 py-1.5 rounded-full border" style="background-color: var(--surface); border-color: var(--border);">
+              Claimed: <span id="bingo-count">0</span>/9 &nbsp;•&nbsp; Lines: <span id="bingo-lines">0</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-4" id="bingo-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- TAB 3: Couple Quiz -->
+        <div id="tab-quiz" class="space-y-5 hidden">
+          <div class="max-w-2xl mx-auto rounded-2xl border p-6 sm:p-8 shadow-sm" style="background-color: var(--surface); border-color: var(--border);">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-serif-display text-2xl font-semibold">The Couple Quiz</h3>
+                <p class="text-xs" style="color: var(--muted);">How well do you know Kirsty &amp; David? (+15 pts per right answer)</p>
+              </div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background-color: var(--bg); color: var(--muted);" id="quiz-progress-badge">Question 1/5</span>
+            </div>
+
+            <div id="quiz-container">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Leaderboard -->
+        <div id="tab-leaderboard" class="space-y-5 hidden">
+          <div class="max-w-2xl mx-auto">
+            <div class="text-center mb-5">
+              <h3 class="font-serif-display text-3xl font-semibold">Live Leaderboard</h3>
+              <p class="text-xs" style="color: var(--muted);">Combined points from Photo Bingo and the Couple Quiz.</p>
+            </div>
+
+            <div class="rounded-2xl border overflow-hidden shadow-sm" style="background-color: var(--surface); border-color: var(--border);">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b text-[11px] uppercase tracking-wider" style="background-color: var(--bg); border-color: var(--border); color: var(--muted);">
+                    <th class="py-3 px-4 font-semibold">Rank</th>
+                    <th class="py-3 px-4 font-semibold">Guest / Group</th>
+                    <th class="py-3 px-4 font-semibold text-center hidden sm:table-cell">Bingo</th>
+                    <th class="py-3 px-4 font-semibold text-center hidden sm:table-cell">Quiz</th>
+                    <th class="py-3 px-4 font-semibold text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="leaderboard-body" class="divide-y text-sm" style="border-color: var(--border);">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Photo Upload Modal (used by Album & Bingo) -->
+  <div id="upload-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="rounded-2xl border max-w-md w-full p-6 shadow-xl animate-fade" style="background-color: var(--surface); border-color: var(--border);">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-serif-display text-2xl font-semibold" id="upload-modal-title">Upload Photo</h3>
+        <button onclick="closeUploadModal()" class="text-xl leading-none px-2 cursor-pointer" style="color: var(--muted);">&times;</button>
+      </div>
+      <p class="text-xs mb-4" id="upload-modal-subtitle" style="color: var(--muted);">Choose a photo from your phone or computer.</p>
+
+      <div class="space-y-4">
+        <label class="block border-2 border-dashed rounded-xl p-5 text-center cursor-pointer transition hover:opacity-80" style="border-color: var(--primary); background-color: var(--bg);">
+          <input type="file" id="modal-file-input" accept="image/*" class="hidden" onchange="previewSelectedFile(event)" />
+          <div id="file-preview-placeholder">
+            <div class="text-2xl mb-1">📷</div>
+            <div class="text-xs font-semibold">Tap to pick a photo</div>
+            <div class="text-[10px] mt-0.5" style="color: var(--muted);">JPG, PNG, or WEBP</div>
+          </div>
+          <img id="file-preview-img" class="hidden max-h-48 mx-auto rounded-lg object-cover shadow-sm" alt="Preview" />
+        </label>
+
+        <div id="caption-group">
+          <label class="block text-xs font-medium mb-1" style="color: var(--muted);">Caption (optional)</label>
+          <input type="text" id="modal-caption-input" placeholder="e.g. Cheers on the lawn!" class="w-full px-3 py-2 text-sm rounded-lg border focus:outline-none" style="border-color: var(--border); background-color: var(--bg); color: var(--text);" />
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button onclick="submitPhoto()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer hover:opacity-90" style="background-color: var(--primary-dark);">
+            Save Photo
+          </button>
+          <button id="bingo-quick-complete-btn" onclick="completeBingoWithoutPhoto()" class="hidden flex-1 py-2.5 rounded-xl text-xs font-semibold border cursor-pointer hover:opacity-80" style="border-color: var(--accent); color: var(--text);">
+            Mark Done (No Photo)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Drive Connection Info Modal -->
+  <div id="drive-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="rounded-2xl border max-w-md w-full p-6 shadow-xl animate-fade" style="background-color: var(--surface); border-color: var(--border);">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-serif-display text-2xl font-semibold">Connect Google Drive</h3>
+        <button onclick="toggleDriveModal(false)" class="text-xl leading-none px-2 cursor-pointer" style="color: var(--muted);">&times;</button>
+      </div>
+      <p class="text-xs mb-4 leading-relaxed" style="color: var(--muted);">
+        Right now, uploaded photos are stored in your browser for this prototype. To save every guest's photos straight into your <strong>Google Drive</strong> for free on the wedding day:
+      </p>
+      <ol class="text-xs space-y-2 list-decimal list-inside mb-5 leading-relaxed" style="color: var(--text);">
+        <li>Create a folder in Google Drive (e.g. <em>Kirsty &amp; David Wedding Photos</em>).</li>
+        <li>Open <strong>script.google.com</strong>, paste a small Web App script that receives image uploads into that folder.</li>
+        <li>Deploy it as a <strong>Web App</strong> ("Anyone can access") and paste the URL into this app's upload handler.</li>
+      </ol>
+      <button onclick="toggleDriveModal(false)" class="w-full py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer" style="background-color: var(--primary-dark);">
+        Got it
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full text-xs font-semibold text-white shadow-lg transition-all" style="background-color: var(--text);">
+    Saved!
+  </div>
+
+  <script>
+    // ==================== STATE & DATA ====================
+    const PALETTES = [
+      {
+        id: 'lichen',
+        name: 'Lichen & Gold',
+        desc: 'Sage green, crisp white & warm gold',
+        primary: '#aac8c6',
+        primaryDark: '#7ba3a0',
+        accent: '#c9a962',
+        bg: '#f7f6f2',
+        surface: '#ffffff',
+        text: '#2c3333',
+        muted: '#647070',
+        border: '#e5e2d9'
+      },
+      {
+        id: 'olive',
+        name: 'Olive Garden',
+        desc: 'Soft ivory with grounded garden green',
+        primary: '#97a98d',
+        primaryDark: '#637659',
+        accent: '#b89b6a',
+        bg: '#f6f5f0',
+        surface: '#ffffff',
+        text: '#262d24',
+        muted: '#5e665a',
+        border: '#e2dfd5'
+      },
+      {
+        id: 'champagne',
+        name: 'Champagne',
+        desc: 'Warm ivory with muted champagne gold',
+        primary: '#d4be98',
+        primaryDark: '#9e8356',
+        accent: '#c9a962',
+        bg: '#faf8f3',
+        surface: '#ffffff',
+        text: '#332e25',
+        muted: '#736a5c',
+        border: '#e9e3d5'
+      },
+      {
+        id: 'afterdark',
+        name: 'After Dark',
+        desc: 'Deep charcoal with soft sage & gold',
+        primary: '#aac8c6',
+        primaryDark: '#6d9491',
+        accent: '#d6b873',
+        bg: '#181c1c',
+        surface: '#222828',
+        text: '#f3f1ec',
+        muted: '#a4aeae',
+        border: '#343d3d'
+      }
+    ];
+
+    const BINGO_PROMPTS = [
+      "Someone crying during speeches",
+      "First dance magic",
+      "Best dance move",
+      "Group selfie with the couple",
+      "Cake cutting",
+      "Cheers / Clinking glasses",
+      "Caught laughing",
+      "Little ones having fun",
+      "Audries Park scenery"
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        question: "Where did David propose to Kirsty?",
+        options: [
+          "On a beach in Cornwall",
+          "In a hot air balloon in the Dolomites",
+          "At Audries Park during a tour",
+          "In a cosy pub in the Cotswolds"
+        ],
+        answer: 1
+      },
+      {
+        question: "What is our wedding date?",
+        options: [
+          "10 April 2027",
+          "17 April 2027",
+          "24 April 2027",
+          "1 May 2027"
+        ],
+        answer: 1
+      },
+      {
+        question: "Where is our celebration taking place today?",
+        options: [
+          "Babington House",
+          "Audries Park, Somerset",
+          "Elmore Court",
+          "Clearwell Castle"
+        ],
+        answer: 1
+      },
+      {
+        question: "Who takes longer to get ready for a night out?",
+        options: [
+          "Definitely Kirsty",
+          "Definitely David",
+          "They are equally slow",
+          "Whoever is driving"
+        ],
+        answer: 0
+      },
+      {
+        question: "What is Kirsty & David's go-to Sunday morning treat?",
+        options: [
+          "Full English & strong coffee",
+          "Pancakes with berries",
+          "Avocado on sourdough",
+          "Cold leftover pizza"
+        ],
+        answer: 0
+      }
+    ];
+
+    const SAMPLE_PHOTOS = [
+      {
+        id: 'sample-1',
+        caption: 'Audries Park looking stunning for the big day',
+        author: 'Kirsty & David',
+        time: 'Welcome',
+        gradient: 'linear-gradient(135deg, #aac8c6 0%, #dce8e7 100%)',
+        emoji: '🏛️'
+      },
+      {
+        id: 'sample-2',
+        caption: 'Here is to the happy couple — 17 April 2027!',
+        author: 'Bridal Party',
+        time: 'Cheers',
+        gradient: 'linear-gradient(135deg, #e8dcc4 0%, #f5efe3 100%)',
+        emoji: '🥂'
+      },
+      {
+        id: 'sample-3',
+        caption: 'Ready for speeches, dancing & cake cutting',
+        author: 'Team Groom',
+        time: 'Ceremony',
+        gradient: 'linear-gradient(135deg, #d7e2db 0%, #f2f5f3 100%)',
+        emoji: '🌿'
+      }
+    ];
+
+    const SAMPLE_GUESTS = [
+      { name: 'Hannah & Jack', bingoCount: 4, bingoLines: 1, quizScore: 4 },
+      { name: 'Uncle Graham', bingoCount: 2, bingoLines: 0, quizScore: 5 },
+      { name: 'Emma & Liam', bingoCount: 3, bingoLines: 0, quizScore: 3 }
+    ];
+
+    // App State
+    let state = {
+      mode: 'host',
+      paletteId: 'lichen',
+      enabled: { album: true, bingo: true, quiz: true, leaderboard: true },
+      guestName: localStorage.getItem('kd_guest_name') || '',
+      activeTab: 'album',
+      photos: JSON.parse(localStorage.getItem('kd_photos') || 'null') || SAMPLE_PHOTOS,
+      bingo: JSON.parse(localStorage.getItem('kd_bingo') || 'null') || {}, // { idx: { done: true, img: dataUrl|null } }
+      quizIndex: 0,
+      quizSelected: null,
+      quizScore: parseInt(localStorage.getItem('kd_quiz_score') || '0', 10),
+      quizFinished: localStorage.getItem('kd_quiz_finished') === 'true'
+    };
+
+    // Upload modal context
+    let uploadContext = { type: 'album', bingoIndex: null, dataUrl: null };
+    let qrInstance = null;
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPaletteGrid();
+      applyPalette(localStorage.getItem('kd_palette') || 'lichen');
+      generateQR();
+      setMode('host');
+      renderAlbum();
+      renderBingo();
+      renderQuiz();
+      updateScoresUI();
+    });
+
+    // ==================== MODE & TABS ====================
+    function setMode(mode) {
+      state.mode = mode;
+      const hostView = document.getElementById('view-host');
+      const guestView = document.getElementById('view-guest');
+      const btnHost = document.getElementById('btn-mode-host');
+      const btnGuest = document.getElementById('btn-mode-guest');
+
+      if (mode === 'host') {
+        hostView.classList.remove('hidden');
+        guestView.classList.add('hidden');
+        btnHost.style.backgroundColor = 'var(--surface)';
+        btnHost.style.color = 'var(--text)';
+        btnHost.classList.add('shadow-sm');
+        btnGuest.style.backgroundColor = 'transparent';
+        btnGuest.style.color = 'var(--muted)';
+        btnGuest.classList.remove('shadow-sm');
+      } else {
+        hostView.classList.add('hidden');
+        guestView.classList.remove('hidden');
+        btnGuest.style.backgroundColor = 'var(--surface)';
+        btnGuest.style.color = 'var(--text)';
+        btnGuest.classList.add('shadow-sm');
+        btnHost.style.backgroundColor = 'transparent';
+        btnHost.style.color = 'var(--muted)';
+        btnHost.classList.remove('shadow-sm');
+        renderGuestScreen();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateActivityConfig() {
+      state.enabled.album = document.getElementById('toggle-album').checked;
+      state.enabled.bingo = document.getElementById('toggle-bingo').checked;
+      state.enabled.quiz = document.getElementById('toggle-quiz').checked;
+      state.enabled.leaderboard = document.getElementById('toggle-leaderboard').checked;
+      showToast('Guest activities updated');
+      if (state.mode === 'guest' && state.guestName) {
+        renderGuestTabs();
+      }
+    }
+
+    function renderGuestScreen() {
+      const joinScreen = document.getElementById('guest-join-screen');
+      const hub = document.getElementById('guest-hub');
+
+      if (!state.guestName) {
+        joinScreen.classList.remove('hidden');
+        hub.classList.add('hidden');
+      } else {
+        joinScreen.classList.add('hidden');
+        hub.classList.remove('hidden');
+        document.getElementById('display-guest-name').textContent = state.guestName;
+        renderGuestTabs();
+      }
+    }
+
+    function handleGuestJoin(e) {
+      e.preventDefault();
+      const input = document.getElementById('guest-name-input').value.trim();
+      if (!input) return;
+      state.guestName = input;
+      localStorage.setItem('kd_guest_name', input);
+      renderGuestScreen();
+      updateScoresUI();
+      showToast(`Welcome, ${input}!`);
+    }
+
+    function switchGuest() {
+      state.guestName = '';
+      localStorage.removeItem('kd_guest_name');
+      document.getElementById('guest-name-input').value = '';
+      renderGuestScreen();
+    }
+
+    function renderGuestTabs() {
+      const nav = document.getElementById('guest-tabs-nav');
+      const tabs = [
+        { id: 'album', label: 'Photo Album', icon: '📷', enabled: state.enabled.album },
+        { id: 'bingo', label: 'Photo Bingo', icon: '🎯', enabled: state.enabled.bingo },
+        { id: 'quiz', label: 'Couple Quiz', icon: '💌', enabled: state.enabled.quiz },
+        { id: 'leaderboard', label: 'Leaderboard', icon: '🏆', enabled: state.enabled.leaderboard }
+      ].filter(t => t.enabled);
+
+      if (tabs.length === 0) {
+        nav.innerHTML = `<div class="text-xs py-2" style="color: var(--muted);">No activities are currently enabled by the hosts.</div>`;
+        ['album', 'bingo', 'quiz', 'leaderboard'].forEach(id => document.getElementById(`tab-${id}`).classList.add('hidden'));
+        return;
+      }
+
+      if (!tabs.some(t => t.id === state.activeTab)) {
+        state.activeTab = tabs[0].id;
+      }
+
+      nav.innerHTML = tabs.map(t => {
+        const active = t.id === state.activeTab;
+        return `
+          <button onclick="selectTab('${t.id}')"
+            class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap border transition cursor-pointer flex items-center gap-1.5"
+            style="${active
+              ? `background-color: var(--primary-dark); color: #fff; border-color: var(--primary-dark);`
+              : `background-color: var(--surface); color: var(--text); border-color: var(--border);`}">
+            <span>${t.icon}</span> ${t.label}
+          </button>
+        `;
+      }).join('');
+
+      ['album', 'bingo', 'quiz', 'leaderboard'].forEach(id => {
+        const el = document.getElementById(`tab-${id}`);
+        if (id === state.activeTab) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      if (state.activeTab === 'leaderboard') renderLeaderboard();
+    }
+
+    function selectTab(tabId) {
+      state.activeTab = tabId;
+      renderGuestTabs();
+    }
+
+    // ==================== PALETTES ====================
+    function renderPaletteGrid() {
+      const grid = document.getElementById('palette-grid');
+      grid.innerHTML = PALETTES.map(p => `
+        <button onclick="applyPalette('${p.id}')" id="palette-btn-${p.id}"
+          class="text-left p-3 rounded-xl border transition cursor-pointer flex items-center gap-3"
+          style="background-color: var(--bg); border-color: var(--border);">
+          <div class="flex -space-x-1 shrink-0">
+            <span class="w-5 h-5 rounded-full border border-white/60 shadow-sm" style="background-color: ${p.primary};"></span>
+            <span class="w-5 h-5 rounded-full border border-white/60 shadow-sm" style="background-color: ${p.accent};"></span>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold truncate">${p.name}</div>
+            <div class="text-[10px] truncate" style="color: var(--muted);">${p.desc}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function applyPalette(id) {
+      const p = PALETTES.find(item => item.id === id) || PALETTES[0];
+      state.paletteId = p.id;
+      localStorage.setItem('kd_palette', p.id);
+
+      const root = document.documentElement;
+      root.style.setProperty('--primary', p.primary);
+      root.style.setProperty('--primary-dark', p.primaryDark);
+      root.style.setProperty('--accent', p.accent);
+      root.style.setProperty('--bg', p.bg);
+      root.style.setProperty('--surface', p.surface);
+      root.style.setProperty('--text', p.text);
+      root.style.setProperty('--muted', p.muted);
+      root.style.setProperty('--border', p.border);
+
+      PALETTES.forEach(item => {
+        const btn = document.getElementById(`palette-btn-${item.id}`);
+        if (!btn) return;
+        btn.style.borderColor = item.id === p.id ? p.accent : p.border;
+        btn.style.boxShadow = item.id === p.id ? `0 0 0 1px ${p.accent}` : 'none';
+      });
+    }
+
+    // ==================== QR CODE ====================
+    function generateQR() {
+      const url = document.getElementById('qr-url-input').value.trim() || 'https://thelevickwedding.co.uk/play';
+      document.getElementById('qr-url-caption').textContent = url;
+      const container = document.getElementById('qrcode');
+      container.innerHTML = '';
+      try {
+        qrInstance = new QRCode(container, {
+          text: url,
+          width: 156,
+          height: 156,
+          colorDark: '#2c3333',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.H
+        });
+      } catch (err) {
+        container.innerHTML = '<div class="text-xs text-red-500 p-4">Unable to generate QR code.</div>';
+      }
+    }
+
+    function downloadQR() {
+      const canvas = document.querySelector('#qrcode canvas');
+      const img = document.querySelector('#qrcode img');
+      const url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+      if (!url) {
+        showToast('QR code not ready yet');
+        return;
+      }
+      const link = document.createElement('a');
+      link.download = 'kirsty-and-david-wedding-qr.png';
+      link.href = url;
+      link.click();
+      showToast('QR code downloaded');
+    }
+
+    // ==================== PHOTO ALBUM ====================
+    function renderAlbum() {
+      const gallery = document.getElementById('album-gallery');
+      gallery.innerHTML = state.photos.map(photo => `
+        <div class="rounded-2xl border overflow-hidden shadow-sm flex flex-col" style="background-color: var(--surface); border-color: var(--border);">
+          ${photo.dataUrl
+            ? `<img src="${photo.dataUrl}" alt="${photo.caption}" class="w-full h-52 object-cover" />`
+            : `<div class="w-full h-44 flex flex-col items-center justify-center p-4 text-center" style="background: ${photo.gradient};">
+                 <span class="text-4xl mb-2">${photo.emoji}</span>
+                 <span class="text-[11px] font-semibold uppercase tracking-widest text-[#2c3333]/70">Audries Park</span>
+               </div>`
+          }
+          <div class="p-3.5 flex-1 flex flex-col justify-between">
+            <p class="text-xs font-medium mb-2">${escapeHtml(photo.caption)}</p>
+            <div class="flex items-center justify-between text-[10px]" style="color: var(--muted);">
+              <span>By ${escapeHtml(photo.author)}</span>
+              <span>${escapeHtml(photo.time || 'Just now')}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== PHOTO BINGO ====================
+    function countBingoLines() {
+      const lines = [
+        [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+        [0, 3, 6], [1, 4, 7], [2, 5, 8], // cols
+        [0, 4, 8], [2, 4, 6]             // diagonals
+      ];
+      return lines.filter(line => line.every(idx => state.bingo[idx]?.done)).length;
+    }
+
+    function renderBingo() {
+      const grid = document.getElementById('bingo-grid');
+      const count = Object.values(state.bingo).filter(v => v?.done).length;
+      const lines = countBingoLines();
+
+      document.getElementById('bingo-count').textContent = count;
+      document.getElementById('bingo-lines').textContent = lines;
+
+      grid.innerHTML = BINGO_PROMPTS.map((prompt, idx) => {
+        const item = state.bingo[idx];
+        const done = item?.done;
+        return `
+          <button onclick="openUploadModal('bingo', ${idx})"
+            class="relative aspect-square rounded-2xl border p-2.5 sm:p-3 flex flex-col items-center justify-center text-center transition overflow-hidden cursor-pointer shadow-sm hover:opacity-95"
+            style="background-color: ${done ? 'color-mix(in srgb, var(--primary) 28%, var(--surface))' : 'var(--surface)'}; border-color: ${done ? 'var(--primary-dark)' : 'var(--border)'};">
+            ${item?.dataUrl ? `<img src="${item.dataUrl}" class="absolute inset-0 w-full h-full object-cover opacity-35" alt="${prompt}" />` : ''}
+            <div class="relative z-10 flex flex-col items-center gap-1.5">
+              ${done
+                ? `<div class="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-bold shadow" style="background-color: var(--primary-dark);">✓</div>`
+                : `<div class="w-6 h-6 rounded-full border-2 border-dashed flex items-center justify-center text-[10px]" style="border-color: var(--accent); color: var(--accent);">+</div>`
+              }
+              <span class="text-[11px] sm:text-xs font-semibold leading-tight">${prompt}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ==================== UPLOAD MODAL ====================
+    function openUploadModal(type, bingoIndex = null) {
+      uploadContext = { type, bingoIndex, dataUrl: null };
+      document.getElementById('modal-file-input').value = '';
+      document.getElementById('modal-caption-input').value = '';
+      document.getElementById('file-preview-img').classList.add('hidden');
+      document.getElementById('file-preview-placeholder').classList.remove('hidden');
+
+      const title = document.getElementById('upload-modal-title');
+      const subtitle = document.getElementById('upload-modal-subtitle');
+      const captionGroup = document.getElementById('caption-group');
+      const quickBtn = document.getElementById('bingo-quick-complete-btn');
+
+      if (type === 'bingo') {
+        title.textContent = 'Claim Bingo Square';
+        subtitle.textContent = BINGO_PROMPTS[bingoIndex];
+        captionGroup.classList.add('hidden');
+        quickBtn.classList.remove('hidden');
+      } else {
+        title.textContent = 'Add to Wedding Album';
+        subtitle.textContent = 'Share a photo with Kirsty & David.';
+        captionGroup.classList.remove('hidden');
+        quickBtn.classList.add('hidden');
+      }
+      document.getElementById('upload-modal').classList.remove('hidden');
+    }
+
+    function closeUploadModal() {
+      document.getElementById('upload-modal').classList.add('hidden');
+    }
+
+    function previewSelectedFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        uploadContext.dataUrl = ev.target.result;
+        const img = document.getElementById('file-preview-img');
+        img.src = ev.target.result;
+        img.classList.remove('hidden');
+        document.getElementById('file-preview-placeholder').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitPhoto() {
+      if (uploadContext.type === 'album') {
+        if (!uploadContext.dataUrl) {
+          showToast('Please choose a photo first');
+          return;
+        }
+        const caption = document.getElementById('modal-caption-input').value.trim() || 'A special moment!';
+        state.photos.unshift({
+          id: 'p-' + Date.now(),
+          caption,
+          author: state.guestName || 'Guest',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          dataUrl: uploadContext.dataUrl
+        });
+        safeSave('kd_photos', state.photos);
+        renderAlbum();
+        closeUploadModal();
+        showToast('Photo added to album!');
+      } else {
+        saveBingoSquare(uploadContext.bingoIndex, uploadContext.dataUrl);
+      }
+    }
+
+    function completeBingoWithoutPhoto() {
+      saveBingoSquare(uploadContext.bingoIndex, null);
+    }
+
+    function saveBingoSquare(idx, dataUrl) {
+      state.bingo[idx] = { done: true, dataUrl: dataUrl || state.bingo[idx]?.dataUrl || null };
+      safeSave('kd_bingo', state.bingo);
+      renderBingo();
+      updateScoresUI();
+      closeUploadModal();
+      showToast('+10 pts! Bingo square claimed!');
+    }
+
+    function toggleDriveModal(show) {
+      document.getElementById('drive-modal').classList.toggle('hidden', !show);
+    }
+
+    // ==================== COUPLE QUIZ ====================
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      const badge = document.getElementById('quiz-progress-badge');
+
+      if (state.quizFinished) {
+        badge.textContent = 'Completed';
+        container.innerHTML = `
+          <div class="text-center py-6 space-y-4">
+            <div class="text-5xl">🎉</div>
+            <h4 class="font-serif-display text-3xl font-semibold">You scored ${state.quizScore} / ${QUIZ_QUESTIONS.length}</h4>
+            <p class="text-sm" style="color: var(--muted);">
+              That earned you <strong>${state.quizScore * 15} points</strong> on the wedding leaderboard!
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button onclick="selectTab('leaderboard')" class="px-5 py-2.5 rounded-full text-xs font-semibold text-white cursor-pointer" style="background-color: var(--primary-dark);">
+                View Leaderboard →
+              </button>
+              <button onclick="retakeQuiz()" class="px-5 py-2.5 rounded-full text-xs font-semibold border cursor-pointer" style="border-color: var(--border); color: var(--text);">
+                Retake Quiz
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const q = QUIZ_QUESTIONS[state.quizIndex];
+      badge.textContent = `Question ${state.quizIndex + 1}/${QUIZ_QUESTIONS.length}`;
+
+      container.innerHTML = `
+        <h4 class="text-lg font-semibold mb-4">${q.question}</h4>
+        <div class="space-y-2.5">
+          ${q.options.map((opt, idx) => {
+            let styleStr = `border-color: var(--border); background-color: var(--bg); color: var(--text);`;
+            if (state.quizSelected !== null) {
+              if (idx === q.answer) {
+                styleStr = `border-color: #2f855a; background-color: #e6f4ea; color: #1e4620;`;
+              } else if (idx === state.quizSelected) {
+                styleStr = `border-color: #c53030; background-color: #fce8e6; color: #6b1b17;`;
+              }
+            }
+            return `
+              <button onclick="answerQuiz(${idx})" ${state.quizSelected !== null ? 'disabled' : ''}
+                class="w-full text-left px-4 py-3 rounded-xl border text-sm font-medium transition cursor-pointer disabled:cursor-default"
+                style="${styleStr}">
+                ${opt}
+              </button>
+            `;
+          }).join('')}
+        </div>
+        ${state.quizSelected !== null ? `
+          <div class="mt-5 flex justify-end">
+            <button onclick="nextQuizQuestion()" class="px-5 py-2.5 rounded-full text-xs font-semibold text-white cursor-pointer" style="background-color: var(--primary-dark);">
+              ${state.quizIndex < QUIZ_QUESTIONS.length - 1 ? 'Next Question →' : 'See Results →'}
+            </button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function answerQuiz(idx) {
+      if (state.quizSelected !== null) return;
+      state.quizSelected = idx;
+      if (idx === QUIZ_QUESTIONS[state.quizIndex].answer) {
+        state.quizScore += 1;
+      }
+      renderQuiz();
+    }
+
+    function nextQuizQuestion() {
+      state.quizSelected = null;
+      if (state.quizIndex < QUIZ_QUESTIONS.length - 1) {
+        state.quizIndex += 1;
+      } else {
+        state.quizFinished = true;
+        localStorage.setItem('kd_quiz_score', String(state.quizScore));
+        localStorage.setItem('kd_quiz_finished', 'true');
+        updateScoresUI();
+      }
+      renderQuiz();
+    }
+
+    function retakeQuiz() {
+      state.quizIndex = 0;
+      state.quizSelected = null;
+      state.quizScore = 0;
+      state.quizFinished = false;
+      localStorage.setItem('kd_quiz_score', '0');
+      localStorage.setItem('kd_quiz_finished', 'false');
+      updateScoresUI();
+      renderQuiz();
+    }
+
+    // ==================== SCORING & LEADERBOARD ====================
+    function getGuestPoints() {
+      const bingoCount = Object.values(state.bingo).filter(v => v?.done).length;
+      const bingoLines = countBingoLines();
+      const quizPts = (state.quizFinished ? state.quizScore : 0) * 15;
+      return (bingoCount * 10) + (bingoLines * 30) + quizPts;
+    }
+
+    function updateScoresUI() {
+      document.getElementById('guest-total-points').textContent = getGuestPoints();
+      if (state.activeTab === 'leaderboard') renderLeaderboard();
+    }
+
+    function renderLeaderboard() {
+      const bingoCount = Object.values(state.bingo).filter(v => v?.done).length;
+      const bingoLines = countBingoLines();
+      const currentQuizScore = state.quizFinished ? state.quizScore : 0;
+
+      const rows = [
+        ...SAMPLE_GUESTS,
+        {
+          name: state.guestName || 'You',
+          bingoCount,
+          bingoLines,
+          quizScore: currentQuizScore,
+          isCurrent: true
+        }
+      ].map(g => ({
+        ...g,
+        total: (g.bingoCount * 10) + (g.bingoLines * 30) + (g.quizScore * 15)
+      })).sort((a, b) => b.total - a.total);
+
+      document.getElementById('leaderboard-body').innerHTML = rows.map((row, i) => `
+        <tr style="${row.isCurrent ? `background-color: color-mix(in srgb, var(--primary) 22%, transparent); font-weight: 600;` : ''}">
+          <td class="py-3.5 px-4">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1}</td>
+          <td class="py-3.5 px-4">${escapeHtml(row.name)} ${row.isCurrent ? '<span class="text-[10px] ml-1 opacity-70">(You)</span>' : ''}</td>
+          <td class="py-3.5 px-4 text-center hidden sm:table-cell">${row.bingoCount}/9</td>
+          <td class="py-3.5 px-4 text-center hidden sm:table-cell">${row.quizScore}/5</td>
+          <td class="py-3.5 px-4 text-right font-bold" style="color: var(--primary-dark);">${row.total} pts</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== HELPERS ====================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function safeSave(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // Ignore storage quota issues for large base64 images
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
+    }
+  </script>
+</body>
+</html>
