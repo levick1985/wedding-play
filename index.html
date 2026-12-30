@@ -6,9 +6,17 @@
   <title>Kirsty &amp; David — Wedding Play Hub</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
+    @font-face {
+      font-family: 'Abramo';
+      src: url('Abramo-Regular.otf') format('opentype');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
     :root {
       --bg: #f4f7f6;
       --surface: #ffffff;
@@ -69,22 +77,20 @@
       padding: 36px 16px 32px;
       width: 100%;
     }
-    .hero-banner h1 {
-      font-family: 'Mrs Saint Delafield', cursive;
-      font-size: clamp(3.6rem, 12vw, 5.2rem);
-      font-weight: 400;
-      line-height: 0.95;
-      color: #ffffff;
-      margin-bottom: 10px;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-    }
-    /* Optional: if you drop in your real Abramo PNG logo, it replaces the text */
     .hero-banner img.hero-logo {
       max-width: 300px;
       width: 80%;
       height: auto;
       display: block;
-      margin: 0 auto 10px;
+      margin: 0 auto 12px;
+    }
+    .hero-banner h1 {
+      font-family: 'Abramo', cursive;
+      font-size: clamp(3.4rem, 11vw, 4.8rem);
+      font-weight: 400;
+      line-height: 0.95;
+      color: #ffffff;
+      margin-bottom: 10px;
     }
     .hero-banner .venue {
       font-size: 0.78rem;
@@ -391,9 +397,7 @@
   </div>
 
   <div class="hero-banner">
-    <!-- To use your exact Abramo PNG later, uncomment this line and remove the <h1> below:
-    <img class="hero-logo" src="kirsty-david-logo.png" alt="Kirsty & David" /> -->
-    <h1>Kirsty &amp; David</h1>
+    <img class="hero-logo" src="kirsty-david-logo.png" alt="Kirsty & David" />
     <div class="venue">St Audries Park, Somerset</div>
     <div class="dot-divider"></div>
     <div class="date">17th April 2027</div>
