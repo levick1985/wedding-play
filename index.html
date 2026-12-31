@@ -78,7 +78,7 @@
       width: 100%;
     }
     .hero-banner h1 {
-font-family: 'Abramo', cursive;
+      font-family: 'Abramo', cursive;
       font-size: clamp(3.4rem, 11vw, 5.2rem);
       font-weight: 400;
       line-height: 0.95;
@@ -216,7 +216,7 @@ font-family: 'Abramo', cursive;
       border-color: #f3c6c6;
     }
 
-    /* Photo Album */
+    /* Photo & Video Album */
     .subhead {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-size: 1.15rem;
@@ -234,12 +234,25 @@ font-family: 'Abramo', cursive;
       overflow: hidden;
       border: 1px solid var(--border);
       background: #f4f7f6;
+      position: relative;
     }
-    .album-item img {
+    .album-item img,
+    .album-item video {
       width: 100%;
       aspect-ratio: 1 / 1;
       object-fit: cover;
       display: block;
+    }
+    .album-item .video-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(31, 43, 42, 0.78);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 999px;
     }
     .album-item .cap {
       font-size: 0.72rem;
@@ -401,7 +414,7 @@ font-family: 'Abramo', cursive;
     <div id="guestView">
       <div id="joinCard" class="card" style="text-align:center;">
         <h2>Join the Celebration</h2>
-        <p class="muted">Enter your name to share photos, play Photo Bingo, and take the couple quiz. No sign-in required.</p>
+        <p class="muted">Enter your name to share photos &amp; short videos, play Photo Bingo, and take the couple quiz. No sign-in required.</p>
         <input type="text" id="guestNameInput" placeholder="Your name or group name" />
         <button class="btn" style="width:100%;" onclick="joinWedding()">Join in →</button>
       </div>
@@ -427,15 +440,15 @@ font-family: 'Abramo', cursive;
 
         <!-- ALBUM -->
         <div id="tab-album" class="card">
-          <h2>Wedding Photo Album</h2>
-          <p class="muted">Snap or choose a candid photo — it uploads directly to Kirsty &amp; David's private Google Drive folder.</p>
-          <input type="file" id="albumFileInput" accept="image/*" class="hidden" onchange="handleAlbumUpload(event)" />
+          <h2>Wedding Photo &amp; Video Album</h2>
+          <p class="muted">Snap a candid photo or short video clip (up to 30 MB) — it uploads directly to Kirsty &amp; David's private Google Drive folder.</p>
+          <input type="file" id="albumFileInput" accept="image/*,video/*" class="hidden" onchange="handleAlbumUpload(event)" />
           <button class="btn" style="margin-top:14px;width:100%;" id="albumUploadBtn" onclick="document.getElementById('albumFileInput').click()">
-            📷 Upload a Photo
+            📷 Upload Photo or Short Video
           </button>
           <div id="albumStatus" class="status-msg hidden"></div>
 
-          <div class="subhead">Guest Candid Photos</div>
+          <div class="subhead">Guest Candid Uploads</div>
           <div id="albumGrid" class="album-grid"></div>
         </div>
 
@@ -472,7 +485,7 @@ font-family: 'Abramo', cursive;
         <h2>Guest Experience Modules</h2>
         <p class="muted">Toggle which activities guests can see.</p>
         <div class="toggle-row">
-          <div><strong>Wedding Photo Album</strong><div class="muted">Connected to Google Drive</div></div>
+          <div><strong>Wedding Photo &amp; Video Album</strong><div class="muted">Connected to Google Drive</div></div>
           <input type="checkbox" checked onchange="toggleModule('album', this.checked)" />
         </div>
         <div class="toggle-row">
@@ -521,8 +534,9 @@ font-family: 'Abramo', cursive;
   </footer>
 
   <script>
-    // Your live Google Apps Script Web App URL
+    // Your live Google Apps Script Web App URL (Version 3)
     const DRIVE_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbxmx7A_v6bD9dWxfeCgiN6d9XNb-KEB3gI4islgbG5TSaSXJ9QeYQDJHpV4ILfZIkcF/exec';
+    const MAX_VIDEO_MB = 30;
 
     const BINGO_PROMPTS = [
       'Happy tears during speeches',
@@ -618,7 +632,17 @@ font-family: 'Abramo', cursive;
       el.classList.remove('hidden');
     }
 
-    // High-quality client-side compression before upload
+    // Read a video file straight to a data URL without re-encoding
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // High-quality client-side compression for photos
     function compressImage(file, maxDim = 3200, quality = 0.92) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -649,17 +673,17 @@ font-family: 'Abramo', cursive;
       });
     }
 
-    async function uploadToGoogleDrive(dataUrl, label) {
+    async function uploadToGoogleDrive(dataUrl, label, mimeType = 'image/jpeg', ext = 'jpg') {
       const safeName = (state.name || 'guest').replace(/[^a-z0-9]/gi, '_');
       const safeLabel = (label || 'photo').replace(/[^a-z0-9]/gi, '_');
-      const filename = `${safeName}_${safeLabel}_${Date.now()}.jpg`;
+      const filename = `${safeName}_${safeLabel}_${Date.now()}.${ext}`;
 
       const res = await fetch(DRIVE_UPLOAD_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           image: dataUrl,
-          mimeType: 'image/jpeg',
+          mimeType,
           filename
         })
       });
@@ -670,23 +694,58 @@ font-family: 'Abramo', cursive;
       const file = event.target.files[0];
       if (!file) return;
       const btn = document.getElementById('albumUploadBtn');
+      const isVideo = file.type.startsWith('video/');
+
+      if (isVideo) {
+        const sizeMB = file.size / (1024 * 1024);
+        if (sizeMB > MAX_VIDEO_MB) {
+          setStatus('albumStatus', `This video is ${sizeMB.toFixed(1)} MB — please pick a shorter clip under ${MAX_VIDEO_MB} MB.`, true);
+          event.target.value = '';
+          return;
+        }
+      }
+
       btn.disabled = true;
-      setStatus('albumStatus', 'Compressing and uploading photo to Google Drive...');
+      setStatus(
+        'albumStatus',
+        isVideo ? 'Uploading video clip to Google Drive (this may take a moment)...' : 'Compressing and uploading photo to Google Drive...'
+      );
 
       try {
-        const dataUrl = await compressImage(file);
-        const result = await uploadToGoogleDrive(dataUrl, 'album');
+        let dataUrl, mimeType, ext;
+        if (isVideo) {
+          dataUrl = await readFileAsDataURL(file);
+          mimeType = file.type || 'video/mp4';
+          ext = (file.name.split('.').pop() || 'mp4').replace(/[^a-z0-9]/gi, '').toLowerCase();
+        } else {
+          dataUrl = await compressImage(file);
+          mimeType = 'image/jpeg';
+          ext = 'jpg';
+        }
+
+        const result = await uploadToGoogleDrive(dataUrl, isVideo ? 'video' : 'album', mimeType, ext);
         if (result.status === 'ok') {
-          state.album.unshift({ thumb: dataUrl, by: state.name });
-          try { localStorage.setItem('wd_album', JSON.stringify(state.album.slice(0, 12))); } catch (_) {}
+          if (isVideo) {
+            const previewUrl = URL.createObjectURL(file);
+            state.album.unshift({ thumb: previewUrl, by: state.name, isVideo: true, sessionOnly: true });
+          } else {
+            state.album.unshift({ thumb: dataUrl, by: state.name, isVideo: false });
+            try {
+              const persistable = state.album.filter(i => !i.sessionOnly).slice(0, 12);
+              localStorage.setItem('wd_album', JSON.stringify(persistable));
+            } catch (_) {}
+          }
           addPoints(5);
           renderAlbum();
-          setStatus('albumStatus', '✓ Photo saved straight to Kirsty & David\'s Google Drive! (+5 pts)');
+          setStatus(
+            'albumStatus',
+            `✓ ${isVideo ? 'Video' : 'Photo'} saved straight to Kirsty & David's Google Drive! (+5 pts)`
+          );
         } else {
           setStatus('albumStatus', 'Upload error: ' + (result.message || 'Unknown error'), true);
         }
       } catch (err) {
-        setStatus('albumStatus', 'Could not upload photo. Please check your connection and try again.', true);
+        setStatus('albumStatus', 'Could not upload file. Please check your connection and try again.', true);
       } finally {
         btn.disabled = false;
         event.target.value = '';
@@ -696,12 +755,15 @@ font-family: 'Abramo', cursive;
     function renderAlbum() {
       const grid = document.getElementById('albumGrid');
       if (!state.album.length) {
-        grid.innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:12px;">No photos uploaded from this device yet.</div>';
+        grid.innerHTML = '<div class="muted" style="grid-column:1/-1;text-align:center;padding:12px;">No photos or videos uploaded from this device yet.</div>';
         return;
       }
       grid.innerHTML = state.album.map(item => `
         <div class="album-item">
-          <img src="${item.thumb}" alt="Wedding photo" />
+          ${item.isVideo
+            ? `<video src="${item.thumb}" muted playsinline controls></video><div class="video-badge">VIDEO</div>`
+            : `<img src="${item.thumb}" alt="Wedding photo" />`
+          }
           <div class="cap">${item.by}</div>
         </div>
       `).join('');
@@ -733,7 +795,7 @@ font-family: 'Abramo', cursive;
 
       try {
         const dataUrl = await compressImage(file);
-        const result = await uploadToGoogleDrive(dataUrl, `bingo_${idx + 1}`);
+        const result = await uploadToGoogleDrive(dataUrl, `bingo_${idx + 1}`, 'image/jpeg', 'jpg');
         if (result.status === 'ok') {
           const wasDone = !!state.bingoDone[idx];
           state.bingoDone[idx] = dataUrl;
