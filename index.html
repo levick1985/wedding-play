@@ -245,6 +245,10 @@
       border: 1px solid var(--border);
       background: #f4f7f6;
       position: relative;
+      transition: opacity 0.2s;
+    }
+    .album-item.pending {
+      opacity: 0.72;
     }
     .album-item img,
     .album-item video {
@@ -253,7 +257,8 @@
       object-fit: cover;
       display: block;
     }
-    .album-item .video-badge {
+    .album-item .video-badge,
+    .album-item .pending-badge {
       position: absolute;
       top: 6px;
       right: 6px;
@@ -263,6 +268,11 @@
       font-weight: 600;
       padding: 2px 6px;
       border-radius: 999px;
+    }
+    .album-item .pending-badge {
+      left: 6px;
+      right: auto;
+      background: rgba(85, 122, 120, 0.92);
     }
     .album-item .cap {
       font-size: 0.72rem;
@@ -303,6 +313,9 @@
       border-color: var(--gold);
       color: #fff;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+    .bingo-tile.pending {
+      opacity: 0.75;
     }
     .bingo-tile img.bg-thumb {
       position: absolute;
@@ -573,6 +586,7 @@
       name: localStorage.getItem('wd_guest_name') || '',
       points: parseInt(localStorage.getItem('wd_points') || '0', 10),
       bingoDone: JSON.parse(localStorage.getItem('wd_bingo') || '{}'),
+      bingoPending: {},
       album: JSON.parse(localStorage.getItem('wd_album') || '[]'),
       quizDone: localStorage.getItem('wd_quiz_done') === '1',
       activeBingoIndex: null,
@@ -655,8 +669,8 @@
       });
     }
 
-    // High-quality client-side compression for photos
-function compressImage(file, maxDim = 1920, quality = 0.82) {
+    // Fast, crisp client-side compression for photos (1920px @ 0.82)
+    function compressImage(file, maxDim = 1920, quality = 0.82) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = e => {
@@ -706,7 +720,6 @@ function compressImage(file, maxDim = 1920, quality = 0.82) {
     async function handleAlbumUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
-      const btn = document.getElementById('albumUploadBtn');
       const isVideo = file.type.startsWith('video/');
 
       if (isVideo) {
@@ -718,33 +731,44 @@ function compressImage(file, maxDim = 1920, quality = 0.82) {
         }
       }
 
-      btn.disabled = true;
-      setStatus(
-        'albumStatus',
-        isVideo ? 'Uploading video clip to Google Drive (this may take a moment)...' : 'Compressing and uploading photo to Google Drive...'
-      );
+      event.target.value = '';
+
+      // Create an optimistic preview immediately so the upload feels instant
+      const tempId = 'tmp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const previewObj = {
+        id: tempId,
+        thumb: isVideo ? URL.createObjectURL(file) : '',
+        by: state.name,
+        isVideo,
+        pending: true,
+        sessionOnly: isVideo
+      };
+
+      setStatus('albumStatus', isVideo ? 'Saving video clip to Google Drive…' : 'Optimising and saving photo to Google Drive…');
 
       try {
         let dataUrl, mimeType, ext;
         if (isVideo) {
+          state.album.unshift(previewObj);
+          renderAlbum();
           dataUrl = await readFileAsDataURL(file);
           mimeType = file.type || 'video/mp4';
           ext = (file.name.split('.').pop() || 'mp4').replace(/[^a-z0-9]/gi, '').toLowerCase();
         } else {
           dataUrl = await compressImage(file);
+          previewObj.thumb = dataUrl;
+          state.album.unshift(previewObj);
+          renderAlbum();
           mimeType = 'image/jpeg';
           ext = 'jpg';
         }
 
         const result = await uploadToGoogleDrive(dataUrl, isVideo ? 'video' : 'album', mimeType, ext);
         if (result.status === 'ok') {
-          if (isVideo) {
-            const previewUrl = URL.createObjectURL(file);
-            state.album.unshift({ thumb: previewUrl, by: state.name, isVideo: true, sessionOnly: true });
-          } else {
-            state.album.unshift({ thumb: dataUrl, by: state.name, isVideo: false });
+          previewObj.pending = false;
+          if (!isVideo) {
             try {
-              const persistable = state.album.filter(i => !i.sessionOnly).slice(0, 12);
+              const persistable = state.album.filter(i => !i.sessionOnly && !i.pending).slice(0, 12);
               localStorage.setItem('wd_album', JSON.stringify(persistable));
             } catch (_) {}
           }
@@ -755,13 +779,14 @@ function compressImage(file, maxDim = 1920, quality = 0.82) {
             `✓ ${isVideo ? 'Video' : 'Photo'} saved straight to Kirsty & David's Google Drive! (+5 pts)`
           );
         } else {
+          state.album = state.album.filter(i => i.id !== tempId);
+          renderAlbum();
           setStatus('albumStatus', 'Upload error: ' + (result.message || 'Unknown error'), true);
         }
       } catch (err) {
+        state.album = state.album.filter(i => i.id !== tempId);
+        renderAlbum();
         setStatus('albumStatus', 'Could not upload file. Please check your connection and try again.', true);
-      } finally {
-        btn.disabled = false;
-        event.target.value = '';
       }
     }
 
@@ -772,12 +797,13 @@ function compressImage(file, maxDim = 1920, quality = 0.82) {
         return;
       }
       grid.innerHTML = state.album.map(item => `
-        <div class="album-item">
+        <div class="album-item ${item.pending ? 'pending' : ''}">
           ${item.isVideo
             ? `<video src="${item.thumb}" muted playsinline controls></video><div class="video-badge">VIDEO</div>`
             : `<img src="${item.thumb}" alt="Wedding photo" />`
           }
-          <div class="cap">${item.by}</div>
+          ${item.pending ? `<div class="pending-badge">Saving…</div>` : ''}
+          <div class="cap">${item.pending ? 'Uploading…' : item.by}</div>
         </div>
       `).join('');
     }
@@ -786,10 +812,11 @@ function compressImage(file, maxDim = 1920, quality = 0.82) {
       const grid = document.getElementById('bingoGrid');
       grid.innerHTML = BINGO_PROMPTS.map((prompt, idx) => {
         const thumb = state.bingoDone[idx];
+        const pending = !!state.bingoPending[idx];
         return `
-          <div class="bingo-tile ${thumb ? 'done' : ''}" onclick="triggerBingo(${idx})">
+          <div class="bingo-tile ${thumb ? 'done' : ''} ${pending ? 'pending' : ''}" onclick="triggerBingo(${idx})">
             ${thumb ? `<img class="bg-thumb" src="${thumb}" alt="" />` : ''}
-            <span>${thumb ? '✓ ' : ''}${prompt}</span>
+            <span>${pending ? 'Saving… ' : (thumb ? '✓ ' : '')}${prompt}</span>
           </div>
         `;
       }).join('');
@@ -804,25 +831,38 @@ function compressImage(file, maxDim = 1920, quality = 0.82) {
       const file = event.target.files[0];
       const idx = state.activeBingoIndex;
       if (!file || idx === null) return;
-      setStatus('bingoStatus', `Uploading "${BINGO_PROMPTS[idx]}" to Google Drive...`);
+      event.target.value = '';
+
+      const wasDone = !!state.bingoDone[idx];
+      const prevThumb = state.bingoDone[idx] || null;
+      setStatus('bingoStatus', `Saving "${BINGO_PROMPTS[idx]}" to Google Drive…`);
 
       try {
         const dataUrl = await compressImage(file);
+        // Optimistic preview immediately after compression
+        state.bingoDone[idx] = dataUrl;
+        state.bingoPending[idx] = true;
+        renderBingo();
+
         const result = await uploadToGoogleDrive(dataUrl, `bingo_${idx + 1}`, 'image/jpeg', 'jpg');
+        delete state.bingoPending[idx];
         if (result.status === 'ok') {
-          const wasDone = !!state.bingoDone[idx];
-          state.bingoDone[idx] = dataUrl;
           try { localStorage.setItem('wd_bingo', JSON.stringify(state.bingoDone)); } catch (_) {}
           if (!wasDone) addPoints(10);
           renderBingo();
           setStatus('bingoStatus', `✓ Saved to Google Drive! ${wasDone ? '' : '(+10 pts)'}`);
         } else {
+          if (prevThumb) state.bingoDone[idx] = prevThumb;
+          else delete state.bingoDone[idx];
+          renderBingo();
           setStatus('bingoStatus', 'Upload error: ' + (result.message || 'Unknown error'), true);
         }
       } catch (err) {
+        delete state.bingoPending[idx];
+        if (prevThumb) state.bingoDone[idx] = prevThumb;
+        else delete state.bingoDone[idx];
+        renderBingo();
         setStatus('bingoStatus', 'Upload failed. Please check your connection and try again.', true);
-      } finally {
-        event.target.value = '';
       }
     }
 
