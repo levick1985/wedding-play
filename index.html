@@ -199,6 +199,11 @@
       background: #edf4f3;
       opacity: 1;
     }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
     input[type="text"] {
       width: 100%;
       padding: 12px 14px;
@@ -247,9 +252,7 @@
       position: relative;
       transition: opacity 0.2s;
     }
-    .album-item.pending {
-      opacity: 0.72;
-    }
+    .album-item.pending { opacity: 0.72; }
     .album-item img,
     .album-item video {
       width: 100%;
@@ -314,9 +317,7 @@
       color: #fff;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
     }
-    .bingo-tile.pending {
-      opacity: 0.75;
-    }
+    .bingo-tile.pending { opacity: 0.75; }
     .bingo-tile img.bg-thumb {
       position: absolute;
       inset: 0;
@@ -349,12 +350,25 @@
     }
 
     /* Leaderboard */
+    .lb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
     .lb-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
+    }
+    .lb-row.me {
+      background: #edf4f3;
+      border-radius: 8px;
+      border-bottom: none;
+      margin: 2px 0;
     }
     .lb-row:last-child { border-bottom: none; }
     .lb-rank { font-weight: 700; color: var(--gold); width: 28px; display: inline-block; }
@@ -498,8 +512,11 @@
 
         <!-- LEADERBOARD -->
         <div id="tab-leaderboard" class="card hidden">
-          <h2>Leaderboard</h2>
-          <p class="muted">Top scorers on this device. (Earn points from Photo Bingo, Album uploads, and the Quiz.)</p>
+          <div class="lb-header">
+            <h2 style="margin-bottom:0;">Leaderboard</h2>
+            <button type="button" class="btn btn-outline btn-sm" onclick="fetchLeaderboard()">↻ Refresh</button>
+          </div>
+          <p class="muted" id="lbSubtitle">Live scores from all guests. Earn points from Album uploads, Photo Bingo, and the Quiz.</p>
           <div id="leaderboardList" style="margin-top:12px;"></div>
         </div>
       </div>
@@ -560,7 +577,7 @@
   </footer>
 
   <script>
-    // Your live Google Apps Script Web App URL (Version 3)
+    // Your live Google Apps Script Web App URL (Version 4 - Drive + Sheets)
     const DRIVE_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbxmx7A_v6bD9dWxfeCgiN6d9XNb-KEB3gI4islgbG5TSaSXJ9QeYQDJHpV4ILfZIkcF/exec';
     const MAX_VIDEO_MB = 30;
 
@@ -590,8 +607,15 @@
       album: JSON.parse(localStorage.getItem('wd_album') || '[]'),
       quizDone: localStorage.getItem('wd_quiz_done') === '1',
       activeBingoIndex: null,
-      quizAnswers: {}
+      quizAnswers: {},
+      leaderboard: []
     };
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
 
     function setMode(mode) {
       document.getElementById('guestView').classList.toggle('hidden', mode !== 'guest');
@@ -620,6 +644,7 @@
       state.name = name;
       localStorage.setItem('wd_guest_name', name);
       initGuestApp();
+      syncScore();
     }
 
     function initGuestApp() {
@@ -632,17 +657,50 @@
       renderBingo();
       renderQuiz();
       renderLeaderboard();
+      fetchLeaderboard();
     }
 
     function addPoints(pts) {
       state.points += pts;
       localStorage.setItem('wd_points', String(state.points));
       updatePointsDisplay();
-      renderLeaderboard();
+      syncScore();
     }
 
     function updatePointsDisplay() {
       document.getElementById('guestPoints').textContent = `${state.points} pts`;
+    }
+
+    async function syncScore() {
+      if (!state.name) return;
+      try {
+        await fetch(DRIVE_UPLOAD_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'score',
+            name: state.name,
+            points: state.points
+          })
+        });
+        fetchLeaderboard();
+      } catch (_) {}
+    }
+
+    async function fetchLeaderboard() {
+      const subtitle = document.getElementById('lbSubtitle');
+      try {
+        const res = await fetch(DRIVE_UPLOAD_URL + '?t=' + Date.now());
+        const data = await res.json();
+        if (data.status === 'ok' && Array.isArray(data.leaderboard)) {
+          state.leaderboard = data.leaderboard;
+          if (subtitle) subtitle.textContent = 'Live scores from all guests. Earn points from Album uploads, Photo Bingo, and the Quiz.';
+          renderLeaderboard();
+        }
+      } catch (_) {
+        if (subtitle) subtitle.textContent = 'Showing local score (could not reach live leaderboard right now).';
+        renderLeaderboard();
+      }
     }
 
     function openTab(name, btn) {
@@ -650,6 +708,7 @@
       document.getElementById(`tab-${name}`).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      if (name === 'leaderboard') fetchLeaderboard();
     }
 
     function setStatus(id, text, isErr = false) {
@@ -659,7 +718,6 @@
       el.classList.remove('hidden');
     }
 
-    // Read a video file straight to a data URL without re-encoding
     function readFileAsDataURL(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -669,7 +727,6 @@
       });
     }
 
-    // Fast, crisp client-side compression for photos (1920px @ 0.82)
     function compressImage(file, maxDim = 1920, quality = 0.82) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -733,7 +790,6 @@
 
       event.target.value = '';
 
-      // Create an optimistic preview immediately so the upload feels instant
       const tempId = 'tmp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
       const previewObj = {
         id: tempId,
@@ -803,7 +859,7 @@
             : `<img src="${item.thumb}" alt="Wedding photo" />`
           }
           ${item.pending ? `<div class="pending-badge">Saving…</div>` : ''}
-          <div class="cap">${item.pending ? 'Uploading…' : item.by}</div>
+          <div class="cap">${item.pending ? 'Uploading…' : escapeHtml(item.by)}</div>
         </div>
       `).join('');
     }
@@ -839,7 +895,6 @@
 
       try {
         const dataUrl = await compressImage(file);
-        // Optimistic preview immediately after compression
         state.bingoDone[idx] = dataUrl;
         state.bingoPending[idx] = true;
         renderBingo();
@@ -903,18 +958,27 @@
 
     function renderLeaderboard() {
       const list = document.getElementById('leaderboardList');
-      const rows = [
-        { name: `${state.name || 'You'} (you)`, pts: state.points },
-        { name: 'Table 2 (Sample)', pts: 25 },
-        { name: 'The Best Man (Sample)', pts: 20 }
-      ].sort((a, b) => b.pts - a.pts);
+      let rows = state.leaderboard.slice();
 
-      list.innerHTML = rows.map((r, i) => `
-        <div class="lb-row">
-          <div><span class="lb-rank">#${i + 1}</span> ${r.name}</div>
-          <strong>${r.pts} pts</strong>
-        </div>
-      `).join('');
+      if (!rows.length && state.name) {
+        rows = [{ name: state.name, pts: state.points }];
+      }
+
+      if (!rows.length) {
+        list.innerHTML = '<div class="muted" style="text-align:center;padding:12px;">No scores yet — be the first to upload a photo or take the quiz!</div>';
+        return;
+      }
+
+      const myNameLower = (state.name || '').trim().toLowerCase();
+      list.innerHTML = rows.map((r, i) => {
+        const isMe = myNameLower && r.name.trim().toLowerCase() === myNameLower;
+        return `
+          <div class="lb-row ${isMe ? 'me' : ''}">
+            <div><span class="lb-rank">#${i + 1}</span> ${escapeHtml(r.name)}${isMe ? ' <span class="muted">(you)</span>' : ''}</div>
+            <strong>${r.pts} pts</strong>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderQR() {
