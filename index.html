@@ -185,10 +185,20 @@
       cursor: pointer;
       background: var(--accent-dark);
       color: #fff;
-      transition: opacity 0.15s;
+      transition: opacity 0.15s, background 0.15s;
     }
     .btn:hover { opacity: 0.92; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-outline {
+      background: transparent;
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-dark);
+      text-decoration: none;
+    }
+    .btn-outline:hover {
+      background: #edf4f3;
+      opacity: 1;
+    }
     input[type="text"] {
       width: 100%;
       padding: 12px 14px;
@@ -446,6 +456,9 @@
           <button class="btn" style="margin-top:14px;width:100%;" id="albumUploadBtn" onclick="document.getElementById('albumFileInput').click()">
             📷 Upload Photo or Short Video
           </button>
+          <a class="btn btn-outline" style="margin-top:8px;width:100%;" id="longVideoLink" href="https://photos.app.goo.gl/HBk2k9VVJ6S5ensh9" target="_blank" rel="noopener">
+            🎬 Upload Longer Videos (Full Length)
+          </a>
           <div id="albumStatus" class="status-msg hidden"></div>
 
           <div class="subhead">Guest Candid Uploads</div>
@@ -699,7 +712,7 @@
       if (isVideo) {
         const sizeMB = file.size / (1024 * 1024);
         if (sizeMB > MAX_VIDEO_MB) {
-          setStatus('albumStatus', `This video is ${sizeMB.toFixed(1)} MB — please pick a shorter clip under ${MAX_VIDEO_MB} MB.`, true);
+          setStatus('albumStatus', `This video is ${sizeMB.toFixed(1)} MB — please pick a shorter clip under ${MAX_VIDEO_MB} MB or use the "Upload Longer Videos" button below.`, true);
           event.target.value = '';
           return;
         }
